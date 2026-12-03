@@ -17,6 +17,13 @@ import { isTimestep, type Item, type Timestep } from "./types";
 import { isWatched, toggleWatch } from "./watchlist";
 
 const GOOD_VOLUME_THRESHOLD = 5_000;
+const EMPTY_CHART_STATS: Readonly<ChartStats> = {
+  current: null,
+  high: null,
+  low: null,
+  average: null,
+  changePercent: null,
+};
 
 let itemByIdMap: Map<number, Item> = new Map();
 let currentItem: Item | null = null;
@@ -245,6 +252,9 @@ async function loadChart(
   const container = getCachedElementById("chart");
   if (container === null) {
     return;
+  }
+  if (!silent) {
+    renderChartStats(EMPTY_CHART_STATS);
   }
   try {
     const stats = await renderChart(container, itemId, timestep, { silent });
